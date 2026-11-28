@@ -898,6 +898,15 @@
         } catch (e) {}
       }
 
+      // Pre-create AudioContext and decode clips on load (playback still requires a click/tap/key gesture)
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtx = new Ctx();
+          preloadOmniverseClips(audioCtx);
+        }
+      } catch (e) {}
+
       // Unlock Web Audio cleanly on first user interaction (browser autoplay compliance)
       ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
         window.addEventListener(evt, () => {
