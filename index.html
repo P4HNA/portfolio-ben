@@ -899,8 +899,12 @@
       }
 
       // Unlock Web Audio cleanly on first user interaction (browser autoplay compliance)
-      ['pointerdown', 'keydown'].forEach(evt => {
-        window.addEventListener(evt, unlockAudio, { once: true, passive: true });
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (!audioUnlocked || (audioCtx && audioCtx.state === 'suspended')) {
+            unlockAudio();
+          }
+        }, { passive: true });
       });
 
       function makeNoiseBuffer(ctx, dur) {
